@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isEmailVerified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function protectedFieldChanged(fields) {
+      // Empêche le client de s-auto-attribuer un abonnement payant ou de se débannir.
+      // updateFields() sur des champs absents de request.resource.data ne lève pas d'erreur.
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Profils utilisateurs : lecture/écriture par le seul propriétaire authentifié.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && !('subscription' in request.resource.data && request.resource.data.subscription != 'gratuit')
+        && !('banned' in request.resource.data && request.resource.data.banned == true);
+      allow update: if isOwner(uid)
+        && !protectedFieldChanged(['subscription', 'subscriptionSince', 'banned']);
+      allow delete: if false; // suppression via console/serveur uniquement
+    }
+
+    // Newsletter : création authentifiée uniquement, doc id = email normalisé.
+    // Jamais lisible par les clients (contient des emails).
+    match /newsletter/{email} {
+      allow create: if signedIn()
+        && request.auth.token.email == email
+        && request.resource.data.email == email
+        && request.resource.data.uid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    // Demandes d-abonnement : création par l-utilisateur connecté pour lui-même,
+    // relue/modifiée uniquement par l-équipe via la console.
+    match /subscription_requests/{uid} {
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'pending';
+      allow read, update, delete: if false;
+    }
+
+    // Tout le reste : refusé par défaut.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
