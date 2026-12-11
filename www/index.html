@@ -2,14 +2,11 @@
 <html lang="fr">
     <head>
         <meta charset="utf-8">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self' gap: data: blob:; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data: https:; img-src 'self' data: content: blob: https:; connect-src 'self' https: wss: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self' gap: data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob: data: https:; img-src 'self' data: content: blob: https:; connect-src 'self' https: wss: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
         <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover">
         <meta name="theme-color" content="#0a0a12">
         <meta name="mobile-web-app-capable" content="yes">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="css/index.css?v=3">
+        <link rel="stylesheet" href="css/index.css?v=4">
         <link rel="icon" type="image/png" href="img/logo.png">
         <title>ROD'SS TV</title>
     </head>
@@ -220,6 +217,30 @@
                     </button>
                     <p class="cast-note">Astuce : sur la TV, ouvrez le lien dans le navigateur ou dans l'app du lecteur pour regarder le flux.</p>
                 </div>
+            </div>
+        </div>
+
+        <!-- ==== ÉCRAN HORS LIGNE / ERREUR RÉSEAU ==== -->
+        <div id="offlineOverlay" class="offline-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle" aria-describedby="offlineMessage" aria-hidden="true">
+            <div class="offline-glow" aria-hidden="true"></div>
+            <div class="offline-card">
+                <div class="offline-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                        <line x1="12" y1="20" x2="12.01" y2="20"/>
+                        <line x1="2" y1="2" x2="22" y2="22"/>
+                    </svg>
+                </div>
+                <span class="offline-badge" data-i18n="offline.badge">Hors ligne</span>
+                <h2 id="offlineTitle" data-i18n="offline.title">Vous êtes hors ligne</h2>
+                <p id="offlineMessage" data-i18n="offline.message">Vérifiez votre connexion Internet puis réessayez.</p>
+                <button id="offlineRetry" class="action-btn offline-retry" type="button">
+                    <span data-i18n="offline.retry">Réessayer</span>
+                </button>
+                <button id="offlineContinue" class="offline-continue" type="button" data-i18n="offline.continue">Continuer hors ligne</button>
+                <p id="offlineHint" class="offline-hint" data-i18n="offline.hint">La lecture reprendra automatiquement dès que la connexion sera rétablie.</p>
             </div>
         </div>
 
@@ -488,11 +509,12 @@
 
         <script src="cordova.js"></script>
         <script src="js/security.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
-<script src="js/i18n.js?v=2"></script>
-    <script src="js/index.js?v=2"></script>
+        <script src="js/vendor/firebase-app-compat.js"></script>
+        <script src="js/vendor/firebase-auth-compat.js"></script>
+        <script src="js/vendor/firebase-firestore-compat.js"></script>
+        <script src="js/vendor/hls.min.js"></script>
+        <script src="js/i18n.js?v=3"></script>
+        <script src="js/network.js?v=1"></script>
+        <script src="js/index.js?v=7"></script>
     </body>
 </html>
